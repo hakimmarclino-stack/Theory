@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Engine Control Unit</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="overlay"></div> <!-- Scanline effect -->
+
+    <div class="container">
+        <header>
+            <h1><span class="highlight">A.G.E.</span> Control System</h1>
+            <div class="subtitle">Deterministic Finite Automata Core v1.0</div>
+            <button id="btn-mic-toggle" class="mic-toggle" title="Enable Voice Control">
+                <span>🔇</span>
+            </button>
+        </header>
+
+        <main class="dashboard">
+            <!-- SURVIVAL HEALTH BAR -->
+            <div class="stability-container">
+                <div class="stability-label">CORE REACTOR STABILITY</div>
+                <div class="stability-bar-bg">
+                    <div id="stability-bar" class="stability-bar-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- STATUS DISPLAY -->
+            <section class="status-panel">
+                <div class="label">ENGINE STATUS</div>
+                <div id="status-display" class="status-indicator state-off">OFF</div>
+                <div class="status-details">
+                    <span id="hex-code">0x00</span> // <span id="system-msg">System Standby</span>
+                </div>
+            </section>
+
+            <!-- CHALLENGE HUD -->
+            <div id="challenge-hud" class="challenge-hud hidden">
+                <div class="hud-box timer-box">
+                    <div class="hud-label">T-MINUS</div>
+                    <div id="timer-display">00:00</div>
+                </div>
+                <div class="hud-box target-box">
+                    <div class="hud-label">MISSION OBJECTIVE</div>
+                    <div id="mission-target">WAITING...</div>
+                </div>
+                <div class="hud-box score-box">
+                    <div class="hud-label">EFFICIENCY</div>
+                    <div id="score-display">100%</div>
+                </div>
+            </div>
+
+            <!-- VISUALIZATION (Engine Core) -->
+            <section class="engine-visual">
+                <div class="map-overlay">
+                    <!-- DFA GRAPH SVG -->
+                    <svg class="dfa-graph" viewBox="0 0 400 300">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="28" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#00f0ff" />
+                            </marker>
+                        </defs>
+
+                        <!-- Connecting Lines (Transitions) -->
+                        <path id="path-off-charging" d="M 50,250 Q 100,100 200,50" class="trans-path"
+                            marker-end="url(#arrowhead)" />
+                        <path id="path-charging-hovering" d="M 200,50 Q 300,100 350,250" class="trans-path"
+                            marker-end="url(#arrowhead)" />
+                        <path id="path-hovering-off" d="M 350,250 Q 200,300 50,250" class="trans-path"
+                            marker-end="url(#arrowhead)" />
+                        <path id="path-hovering-error" d="M 350,250 Q 300,150 200,150" class="trans-path error-path"
+                            marker-end="url(#arrowhead)" />
+                        <path id="path-charging-error" d="M 200,50 Q 200,100 200,150" class="trans-path error-path"
+                            marker-end="url(#arrowhead)" />
+                        <path id="path-error-off" d="M 200,150 Q 100,200 50,250" class="trans-path"
+                            marker-end="url(#arrowhead)" />
+
+                        <!-- Nodes -->
+                        <g class="node-group" id="node-off" transform="translate(50, 250)">
+                            <circle r="30" class="node-circle" />
+                            <text dy="5" class="node-label">OFF</text>
+                        </g>
+                        <g class="node-group" id="node-charging" transform="translate(200, 50)">
+                            <circle r="30" class="node-circle" />
+                            <text dy="5" class="node-label">CHRG</text>
+                        </g>
+                        <g class="node-group" id="node-hovering" transform="translate(350, 250)">
+                            <circle r="30" class="node-circle" />
+                            <text dy="5" class="node-label">HOVR</text>
+                        </g>
+                        <g class="node-group" id="node-error" transform="translate(200, 150)">
+                            <circle r="30" class="node-circle error-node" />
+                            <text dy="5" class="node-label">ERR</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="core-ring outer"></div>
+                <div class="core-ring inner"></div>
+                <div class="core-center" id="core-light"></div>
+                <div class="particles" id="particles"></div>
+            </section>
+
+            <!-- CONTROLS -->
+            <section class="controls">
+                <div class="label">MANUAL OVERRIDE INPUTS</div>
+                <div class="button-grid">
+                    <button class="sfx-btn" onclick="sendInput('switch_on')" id="btn-on">
+                        <span class="icon">⏻</span> SWITCH ON
+                    </button>
+                    <button class="sfx-btn" onclick="sendInput('charge_complete')" id="btn-charge">
+                        <span class="icon">⚡</span> CHARGE COMPLETE
+                    </button>
+                    <button class="sfx-btn danger" onclick="sendInput('turbulence')" id="btn-turb">
+                        <span class="icon">⚠</span> TURBULENCE
+                    </button>
+                    <button class="sfx-btn" onclick="sendInput('switch_off')" id="btn-off">
+                        <span class="icon">⭘</span> SWITCH OFF
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- LOGS -->
+        <aside class="terminal">
+            <div class="terminal-header">/// SYSTEM LOGS</div>
+            <div id="log-output" class="log-content">
+                <div class="log-line">> System Initialized...</div>
+                <div class="log-line">> Waiting for input...</div>
+            </div>
+            <div class="terminal-input-line">
+                <span class="prompt">></span>
+                <input type="text" id="cmd-input" placeholder="Enter Override Command..." autocomplete="off">
+            </div>
+        </aside>
+    </div>
+
+    <!-- VOICE CONTROLS OVERLAY -->
+    <div id="voice-overlay" class="voice-status hidden">
+        <div class="mic-icon">🎙️</div>
+        <div id="voice-text">LISTENING...</div>
+    </div>
+
+    <!-- 3D Layer Wrapper for Parallax -->
+    <script>
+        // Simple parallax wrapper in validation
+    </script>
+
+    <!-- ARCADE UI -->
+    <div id="level-banner" class="level-banner">
+        <div class="level-title" id="level-title">LEVEL 1</div>
+        <div class="level-desc" id="level-desc">IGNITION SEQUENCE</div>
+    </div>
+
+    <div id="win-screen" class="win-screen hidden">
+        <div class="win-title">SYSTEM SECURED</div>
+        <div class="win-score" id="final-score">STATUS: 100% STABLE</div>
+        <button class="btn-restart" onclick="location.reload()">REBOOT SYSTEM</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
